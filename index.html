@@ -5,65 +5,145 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Siilinjärvi Sääasema</title>
 <meta name="google-site-verification" content="DrArosHtZi4USMsgfjKi4KvyFd-DlbgmOjrvZGfhLKI" />
-<meta name="description" content="Siilinjärven paikallinen sääasema (ISIILI2). Reaaliaikaiset säätiedot, lämpötila, tuuli, ilmanpaine, kuvaajat, sääkamera ja 5 vuorokauden sääennuste.">
-<meta name="keywords" content="Siilinjärvi sää, sääasema Siilinjärvi, paikallissää Siilinjärvi, säätiedot, sääkamera, ISIILI2">
-
+<meta name="description" content="Siilinjärven paikallinen sääasema (ISIILI2). Reaaliaikaiset säätiedot, suuret kuvaajat, tilastot, sääkamera, sadetutka ja 5 vrk ennuste.">
 <style>
 body{font-family:sans-serif;background:#eef2f5;color:#2c3e50;margin:0;padding:15px}
-.c{max-width:1100px;margin:auto;background:#fff;padding:20px;border-radius:12px}
+.c{max-width:1300px;margin:auto;background:#fff;padding:20px;border-radius:12px}
 header{text-align:center;margin-bottom:15px}
-.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:25px 0 10px;border-bottom:2px solid #e2e8f0;padding-bottom:6px;gap:8px}
-.sh h2{margin:0;font-size:1.15em}
-.tabs{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.tab{background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:700;font-size:.8em}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:28px 0 12px;border-bottom:2px solid #e2e8f0;padding-bottom:6px;gap:8px}
+.sh h2{margin:0;font-size:1.2em}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tab{background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:700;font-size:.82em}
 .tab.active{background:#3498db;color:#fff;border-color:#3498db}
-.dt{padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:.8em}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.dt{padding:5px 7px;border:1px solid #cbd5e1;border-radius:6px;font-size:.82em}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
 .k{background:#f8fafc;padding:12px;border-radius:8px;border-left:5px solid #3498db;text-align:center}
 .t{font-size:.72em;text-transform:uppercase;color:#64748b;font-weight:700}
 .v{font-size:1.35em;font-weight:700;margin:3px 0}
 .s{font-size:.78em;color:#475569}
 .mm{font-size:.72em;color:#64748b;margin-top:5px;padding-top:4px;border-top:1px dashed #cbd5e1}
-.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:14px}
-.cb{background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #e2e8f0}
-.cam{background:#0f172a;border-radius:8px;overflow:hidden;position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff}
+.st{width:100%;border-collapse:collapse;background:#f8fafc;border-radius:8px;overflow:hidden;font-size:.9em}
+.st th,.st td{padding:10px 12px;text-align:left;border-bottom:1px solid #e2e8f0}
+.st th{background:#f1f5f9;color:#475569;font-size:.78em;text-transform:uppercase}
+.cg{display:grid;grid-template-columns:1fr;gap:24px;margin-top:12px}
+.cb{background:#f8fafc;padding:16px;border-radius:10px;border:1px solid #e2e8f0;height:65vh;min-height:400px;position:relative}
+.cb.hidden{display:none}
+.cam{background:#0f172a;border-radius:8px;overflow:hidden;position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#e2e8f0;text-align:center;padding:20px;font-size:1.05em}
 .cam img{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0}
+#tutka{height:600px;border-radius:8px;border:1px solid #e2e8f0;z-index:1}
 .fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .fck{background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #e2e8f0;text-align:center}
-@media(max-width:500px){.cg{grid-template-columns:1fr}}
+@media(max-width:600px){.cb{height:50vh;min-height:300px;padding:10px}#tutka{height:420px}.st{font-size:.8em}}
 </style>
 </head>
 <body>
 <div class="c">
-<header><h1>Siilinjärvi Sääasema (ISIILI2)</h1><div class="s">Mittaushetki: <span id="time">Haetaan säätietoja...</span></div></header>
+<header><h1>Siilinjärvi Sääasema (ISIILI2)</h1><div class="s">Mittaushetki: <span id="time">Haetaan säätietoja...</span> | Sivua katsottu: <span id="katsottu">--</span> kertaa</div></header>
 <div class="g" id="grid"></div>
-<div class="sh"><h2>Historiakuvaajat</h2><div class="tabs"><button class="tab active" onclick="vaihda('1day',this)">24 tuntia</button><button class="tab" onclick="vaihda('7day',this)">7 vrk (Arkisto)</button><button class="tab" onclick="vaihda('30day',this)">30 vrk (Arkisto)</button><input type="date" id="d1" class="dt"><input type="date" id="d2" class="dt"><button class="tab" onclick="haeVali(this)">Hae väli</button></div></div>
+<div class="sh"><h2>Kuukauden, vuoden ja kaikkien aikojen ääriarvot</h2></div>
+<div style="overflow-x:auto"><table class="st"><thead><tr><th>Suure</th><th>Kuukausi</th><th>Vuosi</th><th>Kaikki ajat</th></tr></thead><tbody id="tilastot"><tr><td colspan="4">Lasketaan arkistotilastoja...</td></tr></tbody></table></div>
+<div class="sh"><h2>Historiakuvaajat</h2><div class="tabs" id="aikavali"><button class="tab active" onclick="vaihda('1day',this)">Edelliset 24h</button><button class="tab" onclick="vaihda('7day',this)">7 vrk (Arkisto)</button><button class="tab" onclick="vaihda('30day',this)">30 vrk (Arkisto)</button><input type="date" id="d1" class="dt"><input type="date" id="d2" class="dt"><button class="tab" onclick="haeVali(this)">Hae väli</button></div></div>
+<div class="tabs" id="suureet">
+  <button class="tab active" onclick="valitseKuvaaja(1,this)">Lämpötila</button>
+  <button class="tab" onclick="valitseKuvaaja(2,this)">Kosteus</button>
+  <button class="tab" onclick="valitseKuvaaja(3,this)">VPD</button>
+  <button class="tab" onclick="valitseKuvaaja(4,this)">Tuuli</button>
+  <button class="tab" onclick="valitseKuvaaja(5,this)">Suunta</button>
+  <button class="tab" onclick="valitseKuvaaja(6,this)">Paine</button>
+  <button class="tab" onclick="valitseKuvaaja(7,this)">Sade</button>
+  <button class="tab" onclick="valitseKuvaaja(8,this)">Säteily</button>
+  <button class="tab" onclick="valitseKuvaaja(0,this)">Näytä kaikki</button>
+</div>
 <div class="cg" id="cgrid"></div>
-<div class="sh"><h2>Sääkamera (HP10)</h2></div>
+<div class="sh">
+  <h2>Sääkamera (HP10)</h2>
+  <div class="tabs" id="camtabs">
+    <button class="tab active" id="clive" onclick="camLive()">Live</button>
+    <input type="date" id="cpvm" class="dt" onchange="camHaeArkisto(this.value)" title="Valitse arkistopäivä">
+    <span style="color:#cbd5e1">|</span>
+    <button class="tab" onclick="camAskel(-1)" title="Edellinen kuva">◀</button>
+    <button class="tab" id="cplay" onclick="camPlay()">▶ Toista</button>
+    <button class="tab" onclick="camAskel(1)" title="Seuraava kuva">▶</button>
+    <input type="range" id="cslider" min="0" max="0" value="0" oninput="camLiuku(this.value)" title="Kameran aikajana" style="width:105px;cursor:pointer;accent-color:#3498db">
+    <span id="caika" style="font-weight:700;font-size:.85em;min-width:45px;text-align:center">Live</span>
+    <select id="cspeed" onchange="camNopeus(this.value)" class="dt" title="Timelapse-nopeus">
+      <option value="900">1x</option>
+      <option value="450" selected>2x</option>
+      <option value="180">5x</option>
+    </select>
+  </div>
+</div>
 <div class="cam" id="cam">Haetaan kameran tilaa...</div>
+<div class="sh">
+  <h2>Sadetutka</h2>
+  <div class="tabs">
+    <button class="tab active" onclick="tutkaAlue('siili',this)">Siilinjärvi & Kuopio</button>
+    <button class="tab" onclick="tutkaAlue('kainuu',this)">Kainuu (Kajaani / Sotkamo)</button>
+    <span style="color:#cbd5e1">|</span>
+    <button class="tab active" onclick="tutkaTyyppi('Radar:suomi_rr_eureffin',this)">Sade (mm/h)</button>
+    <button class="tab" onclick="tutkaTyyppi('Radar:suomi_dbz_eureffin',this)">Heijastavuus (dBZ)</button>
+    <span style="color:#cbd5e1">|</span>
+    <button class="tab" onclick="tutkaAskel(-1)" title="5 min taaksepäin">◀</button>
+    <button class="tab" id="tplay" onclick="tutkaPlay()">⏸ Tauko</button>
+    <button class="tab" onclick="tutkaAskel(1)" title="5 min eteenpäin">▶</button>
+    <input type="range" id="tslider" min="0" max="23" value="23" oninput="tutkaLiuku(this.value)" title="Aikajana" style="width:105px;cursor:pointer;accent-color:#3498db">
+    <span id="taika" style="font-weight:700;font-size:.85em;min-width:45px;text-align:center">--:--</span>
+    <span style="color:#cbd5e1">|</span>
+    <span style="font-size:.8em;color:#64748b;font-weight:700" title="Sateen läpinäkyvyys">💧</span>
+    <input type="range" id="topacity" min="15" max="100" value="50" oninput="tutkaNakyvyys(this.value)" title="Säädä sateen läpinäkyvyyttä" style="width:75px;cursor:pointer;accent-color:#3498db">
+  </div>
+</div>
+<div id="tutka"></div>
+<div class="s" style="margin-top:6px;text-align:right">Säätutka: Ilmatieteen laitos (CC BY 4.0) | Taustakartta: OpenStreetMap</div>
 <div class="sh"><h2>Sääennuste – Siilinjärvi (5 vrk)</h2></div>
 <div class="fc" id="ennuste">Haetaan ennustetta...</div>
 </div>
 <script>
-const SID="ISIILI2",WK="7b2c9eafad934d5dac9eafad936d5da9",EK="5101991a-c2e9-4e47-baf8-38e9d2d8ab16",ET="D766B8F2456BFFC7553ECC3D264E98B2",ch={};let nyky="1day";
-const $=id=>document.getElementById(id),pr="https"+":",wh=["api","weather","com"].join("."),bp=["v2","pws","observations"].join("/"),ark=["saa-kerain","siilinjarvisaaasema","workers","dev"].join(".");
+const SID="ISIILI2",WK="7b2c9eafad934d5dac9eafad936d5da9",EK="5101991a-c2e9-4e47-baf8-38e9d2d8ab16",ET="D766B8F2456BFFC7553ECC3D264E98B2",ch={};let nyky="1day",valo=true,aktiivinenKuvaaja=1,tutkaLayer='Radar:suomi_rr_eureffin';
+const $=id=>document.getElementById(id),pr="https"+":",wh=["api","weather","com"].join("."),bp=["v2","pws","observations"].join("/"),bh=["v2","pws","history","all"].join("/"),ark=["saa-kerain","siilinjarvisaaasema","workers","dev"].join(".");
 const kortit=[['Lämpötila','temp','°C','#3498db','Tuntuu: <span id="feels">--</span> °C','mm-temp'],['Kastepiste','dewpt','°C','#0ea5e9','','mm-dew'],['Ilmankosteus','hum','%','#f59e0b','','mm-hum'],['VPD (Vajaus)','vpd','kPa','#ec4899','','mm-vpd'],['Tuuli','wind','m/s','#10b981','Puuska: <span id="gust">--</span> m/s','mm-wind'],['Tuulen suunta','wtxt','','#14b8a6','<span id="wdeg">--</span> °',''],['Ilmanpaine','pres','hPa','#8b5cf6','','mm-pres'],['Sade (vrk)','rain','mm','#ef4444','Nyt: <span id="rrate">--</span> mm/h',''],['Säteily','sol','W/m²','#eab308','UV: <span id="uv">--</span>','mm-sol']];
 $('grid').innerHTML=kortit.map(k=>`<div class="k" style="border-color:${k[3]}"><div class="t">${k[0]}</div><div class="v"><span id="${k[1]}">--</span> ${k[2]}</div>${k[4]?`<div class="s">${k[4]}</div>`:''}${k[5]?`<div class="mm" id="${k[5]}">Min -- / Max --</div>`:''}</div>`).join('');
-$('cgrid').innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<div class="cb"><canvas id="c${i}"></canvas></div>`).join('');
+$('cgrid').innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<div class="cb${i===1?'':' hidden'}" id="box${i}"><canvas id="c${i}"></canvas></div>`).join('');
 const vpd=(t,r)=>(t==null||r==null)?null:Math.max(0,.61078*Math.exp(17.27*t/(t+237.3))*(1-r/100));
 const dir=d=>d==null?"--":["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(d/22.5)%16];
 const vLine={id:'vLine',afterDraw:c=>{if(c.tooltip?._active?.length){const x=c.tooltip._active[0].element.x,y=c.scales.y,ctx=c.ctx;ctx.save();ctx.beginPath();ctx.setLineDash([4,4]);ctx.moveTo(x,y.top);ctx.lineTo(x,y.bottom);ctx.lineWidth=1.5;ctx.strokeStyle='#64748b';ctx.stroke();ctx.restore();}}};
-function vaihda(a,b){nyky=a;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');hist(a);}
-function haeVali(b){const a=$('d1').value,l=$('d2').value;if(!a||!l)return;nyky=`${a}_${l}`;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');hist(nyky);}
-function nyt(){fetch(`${pr}//${wh}/${bp}/current?stationId=${SID}&format=json&units=m&numericPrecision=decimal&apiKey=${WK}`).then(r=>r.json()).then(j=>{if(!j?.observations?.length)return;const o=j.observations[0],m=o.metric,v=vpd(m.temp,o.humidity);$('temp').innerText=m.temp.toFixed(1);$('feels').innerText=(m.temp<=10?m.windChill:m.heatIndex).toFixed(1);$('dewpt').innerText=m.dewpt.toFixed(1);$('hum').innerText=o.humidity;$('vpd').innerText=v!=null?v.toFixed(2):"--";$('wind').innerText=(m.windSpeed/3.6).toFixed(1);$('gust').innerText=(m.windGust/3.6).toFixed(1);$('wtxt').innerText=dir(o.winddir);$('wdeg').innerText=o.winddir??"--";$('pres').innerText=m.pressure.toFixed(1);$('rain').innerText=m.precipTotal.toFixed(1);$('rrate').innerText=m.precipRate.toFixed(1);$('sol').innerText=o.solarRadiation??"0";$('uv').innerText=o.uv??"0";$('time').innerText=o.obsTimeLocal;});}
-function minmax(l){const t=new Date().toISOString().slice(0,10),v=l.filter(o=>o.obsTimeLocal.startsWith(t)),d=v.length?v:l,lo=a=>Math.min(...a.filter(x=>x!=null)),hi=a=>Math.max(...a.filter(x=>x!=null));$('mm-temp').innerText=`Min ${lo(d.map(o=>o.metric.tempLow)).toFixed(1)}° / Max ${hi(d.map(o=>o.metric.tempHigh)).toFixed(1)}°`;$('mm-dew').innerText=`Min ${lo(d.map(o=>o.metric.dewptLow)).toFixed(1)}° / Max ${hi(d.map(o=>o.metric.dewptHigh)).toFixed(1)}°`;$('mm-hum').innerText=`Min ${lo(d.map(o=>o.humidityLow))}% / Max ${hi(d.map(o=>o.humidityHigh))}%`;const vs=d.map(o=>vpd(o.metric.tempAvg,o.humidityAvg)).filter(x=>x!=null);if(vs.length)$('mm-vpd').innerText=`Min ${lo(vs).toFixed(2)} / Max ${hi(vs).toFixed(2)}`;$('mm-wind').innerText=`Max puuska ${(hi(d.map(o=>o.metric.windgustHigh))/3.6).toFixed(1)} m/s`;$('mm-pres').innerText=`Min ${lo(d.map(o=>o.metric.pressureMin)).toFixed(1)} / Max ${hi(d.map(o=>o.metric.pressureMax)).toFixed(1)}`;$('mm-sol').innerText=`Max ${hi(d.map(o=>o.solarRadiationHigh??0))} W/m²`;}
-function piirraKaikki(lb,d){if(typeof Chart==='undefined')return;const cfg=[['c1',[{label:'Lämpötila (°C)',data:d.t,borderColor:'#3498db',fill:true,backgroundColor:'rgba(52,152,219,.1)'},{label:'Kastepiste (°C)',data:d.d,borderColor:'#0284c7'}]],['c2',[{label:'Kosteus (%)',data:d.h,borderColor:'#f59e0b',fill:true,backgroundColor:'rgba(245,158,11,.1)'}]],['c3',[{label:'VPD (kPa)',data:d.v,borderColor:'#ec4899',fill:true,backgroundColor:'rgba(236,72,153,.1)'}]],['c4',[{label:'Tuuli (m/s)',data:d.w,borderColor:'#10b981',fill:true,backgroundColor:'rgba(16,185,129,.1)'},{label:'Puuska (m/s)',data:d.g,borderColor:'#f97316'}]],['c5',[{label:'Tuulen suunta',data:d.wd,borderColor:'#14b8a6',showLine:false,pointRadius:2.5}],true],['c6',[{label:'Paine (hPa)',data:d.p,borderColor:'#8b5cf6',fill:true,backgroundColor:'rgba(139,92,246,.1)'}]],['c7',[{label:'Sade (mm)',data:d.r,borderColor:'#ef4444',fill:true,backgroundColor:'rgba(239,68,68,.15)'}]],['c8',[{label:'Säteily (W/m²)',data:d.s,borderColor:'#eab308',fill:true,backgroundColor:'rgba(234,179,8,.15)'}]]];cfg.forEach(x=>draw(x[0],lb,x[1],x[2]));}
-function hist(a="1day"){if(a==="1day"){fetch(`${pr}//${wh}/${bp}/all/1day?stationId=${SID}&format=json&units=m&numericPrecision=decimal&apiKey=${WK}`).then(r=>r.json()).then(j=>{if(!j?.observations?.length)return;const l=j.observations;minmax(l);piirraKaikki(l.map(o=>o.obsTimeLocal.slice(11,16)),{t:l.map(o=>o.metric.tempAvg),d:l.map(o=>o.metric.dewptAvg),h:l.map(o=>o.humidityAvg),v:l.map(o=>{const x=vpd(o.metric.tempAvg,o.humidityAvg);return x!=null?+x.toFixed(2):null;}),w:l.map(o=>+(o.metric.windspeedAvg/3.6).toFixed(1)),g:l.map(o=>+(o.metric.windgustHigh/3.6).toFixed(1)),wd:l.map(o=>o.winddirAvg),p:l.map(o=>o.metric.pressureMax),r:l.map(o=>o.metric.precipTotal),s:l.map(o=>o.solarRadiationHigh??0)});});}else{const q=a.includes("_")?`alku=${a.split("_")[0]}&loppu=${a.split("_")[1]}`:`paivat=${a==="7day"?7:30}`;fetch(`${pr}//${ark}?${q}`).then(r=>r.json()).then(l=>{if(!l?.length)return;piirraKaikki(l.map(o=>`${o.aika.slice(8,10)}.${o.aika.slice(5,7)} ${o.aika.slice(11,16)}`),{t:l.map(o=>o.temp),d:l.map(o=>o.dewpt),h:l.map(o=>o.hum),v:l.map(o=>o.vpd),w:l.map(o=>o.wind),g:l.map(o=>o.gust),wd:l.map(o=>o.wdir),p:l.map(o=>o.pres),r:l.map(o=>o.rain),s:l.map(o=>o.sol)});});}}
-function draw(id,labels,datasets,isDir=false){if(ch[id])ch[id].destroy();const opt={responsive:true,interaction:{mode:'index',intersect:false},elements:{point:{radius:0,hitRadius:12,hoverRadius:4}},scales:{x:{ticks:{maxTicksLimit:8}}},plugins:{tooltip:{enabled:true}}};if(isDir){opt.scales.y={min:0,max:360,ticks:{stepSize:45,callback:v=>({0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW',360:'N'}[v]??v)}};opt.plugins.tooltip.callbacks={label:c=>`Suunta: ${c.parsed.y}° (${dir(c.parsed.y)})`};}ch[id]=new Chart($(id).getContext('2d'),{type:'line',data:{labels,datasets},options:opt,plugins:[vLine]});}
+function valitseKuvaaja(n,btn){aktiivinenKuvaaja=n;$('suureet').querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');for(let i=1;i<=8;i++){const box=$('box'+i);if(n===0||n===i){box.classList.remove('hidden');if(ch['c'+i])ch['c'+i].resize();}else{box.classList.add('hidden');}}}
+function vaihda(a,b){nyky=a;$('aikavali').querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');hist(a);}
+function haeVali(b){const a=$('d1').value,l=$('d2').value;if(!a||!l)return;nyky=`${a}_${l}`;$('aikavali').querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');hist(nyky);}
+function nyt(){fetch(`${pr}//${wh}/${bp}/current?stationId=${SID}&format=json&units=m&numericPrecision=decimal&apiKey=${WK}`).then(r=>r.json()).then(j=>{if(!j?.observations?.length)return;const o=j.observations[0],m=o.metric,v=vpd(m.temp,o.humidity);$('temp').innerText=m.temp.toFixed(1);$('feels').innerText=(m.temp<=10?m.windChill:m.heatIndex).toFixed(1);$('dewpt').innerText=m.dewpt.toFixed(1);$('hum').innerText=o.humidity;$('vpd').innerText=v!=null?v.toFixed(2):"--";$('wind').innerText=(m.windSpeed/3.6).toFixed(1);$('gust').innerText=(m.windGust/3.6).toFixed(1);$('wtxt').innerText=dir(o.winddir);$('wdeg').innerText=o.winddir??"--";$('pres').innerText=m.pressure.toFixed(1);$('rain').innerText=m.precipTotal.toFixed(1);$('rrate').innerText=m.precipRate.toFixed(1);$('sol').innerText=o.solarRadiation??"0";$('uv').innerText=o.uv??"0";$('time').innerText=o.obsTimeLocal;fetch(`${pr}//${ark}/tallenna`).catch(()=>{});});}
+function minmax(l){const t=new Date().toLocaleDateString('sv-SE'),v=l.filter(o=>o.obsTimeLocal.startsWith(t)),d=v.length?v:l,lo=a=>Math.min(...a.filter(x=>x!=null)),hi=a=>Math.max(...a.filter(x=>x!=null));$('mm-temp').innerText=`Min ${lo(d.map(o=>o.metric.tempLow)).toFixed(1)}° / Max ${hi(d.map(o=>o.metric.tempHigh)).toFixed(1)}°`;$('mm-dew').innerText=`Min ${lo(d.map(o=>o.metric.dewptLow)).toFixed(1)}° / Max ${hi(d.map(o=>o.metric.dewptHigh)).toFixed(1)}°`;$('mm-hum').innerText=`Min ${lo(d.map(o=>o.humidityLow))}% / Max ${hi(d.map(o=>o.humidityHigh))}%`;const vs=d.map(o=>vpd(o.metric.tempAvg,o.humidityAvg)).filter(x=>x!=null);if(vs.length)$('mm-vpd').innerText=`Min ${lo(vs).toFixed(2)} / Max ${hi(vs).toFixed(2)}`;$('mm-wind').innerText=`Max puuska ${(hi(d.map(o=>o.metric.windgustHigh))/3.6).toFixed(1)} m/s`;$('mm-pres').innerText=`Min ${lo(d.map(o=>o.metric.pressureMin)).toFixed(1)} / Max ${hi(d.map(o=>o.metric.pressureMax)).toFixed(1)}`;$('mm-sol').innerText=`Max ${hi(d.map(o=>o.solarRadiationHigh??0))} W/m²`;}
+function tilastot(){fetch(`${pr}//${ark}/tilastot`).then(r=>r.json()).then(({kk:m,vv:y,kaikki:a})=>{if(!a)return;const f=(o,k,d=1)=>o?.[k]!=null?Number(o[k]).toFixed(d):'--';const mm=(o,k,d=1)=>`${f(o,k+'0',d)} / ${f(o,k+'1',d)}`;const rivit=[['Lämpötila (°C)',mm(m,'t'),mm(y,'t'),mm(a,'t')],['Kastepiste (°C)',mm(m,'d'),mm(y,'d'),mm(a,'d')],['Ilmankosteus (%)',mm(m,'h',0),mm(y,'h',0),mm(a,'h',0)],['VPD (kPa)',mm(m,'v',2),mm(y,'v',2),mm(a,'v',2)],['Tuuli / Puuska (m/s)',`${f(m,'w1')} / ${f(m,'g1')}`,`${f(y,'w1')} / ${f(y,'g1')}`,`${f(a,'w1')} / ${f(a,'g1')}`],['Ilmanpaine (hPa)',mm(m,'p'),mm(y,'p'),mm(a,'p')],['Suurin vrk-sade (mm)',`${f(m,'r1')} mm`,`${f(y,'r1')} mm`,`${f(a,'r1')} mm`],['Säteily (W/m²)',`Max ${f(m,'s1',0)} W/m²`,`Max ${f(y,'s1',0)} W/m²`,`Max ${f(a,'s1',0)} W/m²`]];$('tilastot').innerHTML=rivit.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');}).catch(()=>{});}
+function piirraKaikki(lb,d){if(typeof Chart==='undefined')return;const cfg=[['c1',[{label:'Lämpötila (°C)',data:d.t,borderColor:'#3498db',fill:true,backgroundColor:'rgba(52,152,219,.1)'},{label:'Kastepiste (°C)',data:d.d,borderColor:'#9333ea'}]],['c2',[{label:'Kosteus (%)',data:d.h,borderColor:'#f59e0b',fill:true,backgroundColor:'rgba(245,158,11,.1)'}]],['c3',[{label:'VPD (kPa)',data:d.v,borderColor:'#ec4899',fill:true,backgroundColor:'rgba(236,72,153,.1)'}]],['c4',[{label:'Tuuli (m/s)',data:d.w,borderColor:'#10b981',fill:true,backgroundColor:'rgba(16,185,129,.1)'},{label:'Puuska (m/s)',data:d.g,borderColor:'#f97316'}]],['c5',[{label:'Tuulen suunta',data:d.wd,borderColor:'#14b8a6',showLine:false,pointRadius:3}],true],['c6',[{label:'Paine (hPa)',data:d.p,borderColor:'#8b5cf6',fill:true,backgroundColor:'rgba(139,92,246,.1)'}]],['c7',[{label:'Sade (mm)',data:d.r,borderColor:'#ef4444',fill:true,backgroundColor:'rgba(239,68,68,.15)'}]],['c8',[{label:'Säteily (W/m²)',data:d.s,borderColor:'#eab308',fill:true,backgroundColor:'rgba(234,179,8,.15)'}]]];cfg.forEach(x=>draw(x[0],lb,x[1],x[2]));}
+function hist(a="1day"){if(a==="1day"){const d0=new Date(Date.now()-86400000).toLocaleDateString('sv-SE').replace(/-/g,'');Promise.all([fetch(`${pr}//${wh}/${bh}?stationId=${SID}&format=json&units=m&numericPrecision=decimal&date=${d0}&apiKey=${WK}`).then(r=>r.json()).catch(()=>({})),fetch(`${pr}//${wh}/${bp}/all/1day?stationId=${SID}&format=json&units=m&numericPrecision=decimal&apiKey=${WK}`).then(r=>r.json()).catch(()=>({}))]).then(([j0,j1])=>{const kaikki=[...(j0?.observations||[]),...(j1?.observations||[])];if(!kaikki.length)return;minmax(j1?.observations||kaikki);const raja=Date.now()/1000-86400,l=kaikki.filter(o=>o.epoch>=raja);piirraKaikki(l.map(o=>o.obsTimeLocal.slice(11,16)),{t:l.map(o=>o.metric.tempAvg),d:l.map(o=>o.metric.dewptAvg),h:l.map(o=>o.humidityAvg),v:l.map(o=>{const x=vpd(o.metric.tempAvg,o.humidityAvg);return x!=null?+x.toFixed(2):null;}),w:l.map(o=>+(o.metric.windspeedAvg/3.6).toFixed(1)),g:l.map(o=>+(o.metric.windgustHigh/3.6).toFixed(1)),wd:l.map(o=>o.winddirAvg),p:l.map(o=>o.metric.pressureMax),r:l.map(o=>o.metric.precipTotal),s:l.map(o=>o.solarRadiationHigh??0)});});}else{const q=a.includes("_")?`alku=${a.split("_")[0]}&loppu=${a.split("_")[1]}`:`paivat=${a==="7day"?7:30}`;fetch(`${pr}//${ark}?${q}`).then(r=>r.json()).then(l=>{if(!l?.length)return;piirraKaikki(l.map(o=>`${o.aika.slice(8,10)}.${o.aika.slice(5,7)} ${o.aika.slice(11,16)}`),{t:l.map(o=>o.temp),d:l.map(o=>o.dewpt),h:l.map(o=>o.hum),v:l.map(o=>o.vpd),w:l.map(o=>o.wind),g:l.map(o=>o.gust),wd:l.map(o=>o.wdir),p:l.map(o=>o.pres),r:l.map(o=>o.rain),s:l.map(o=>o.sol)});});}}
+function draw(id,labels,datasets,isDir=false){if(ch[id])ch[id].destroy();const opt={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},elements:{point:{radius:0,hitRadius:12,hoverRadius:4}},scales:{x:{ticks:{maxTicksLimit:12}}},plugins:{tooltip:{enabled:true}}};if(isDir){opt.scales.y={min:0,max:360,ticks:{stepSize:45,callback:v=>({0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW',360:'N'}[v]??v)}};opt.plugins.tooltip.callbacks={label:c=>`Suunta: ${c.parsed.y}° (${dir(c.parsed.y)})`};}ch[id]=new Chart($(id).getContext('2d'),{type:'line',data:{labels,datasets},options:opt,plugins:[vLine]});}
+let cMode='live',cList=[],cIdx=0,cTimer=null,cPlaying=false,cDelay=450;
+$('cpvm').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Helsinki'});
+function camLive(){cMode='live';cPlaying=false;if(cTimer)clearInterval(cTimer);$('cplay').innerText='▶ Toista';$('clive').classList.add('active');$('caika').innerText='Live';cam();}
+function camHaeArkisto(pvm){if(!pvm)return;cMode='archive';$('clive').classList.remove('active');$('caika').innerText='...';fetch(`${pr}//${ark}/kuvat?pvm=${pvm}`).then(r=>r.json()).then(l=>{cList=l||[];if(!cList.length){$('cam').innerHTML='📷 Ei tallennettuja kuvia tältä päivältä.';$('cslider').max=0;$('cslider').value=0;$('caika').innerText='--:--';return;}cList.forEach(item=>{const img=new Image();img.src=`${pr}//${ark}/kuva/${encodeURIComponent(item.avain)}`;});$('cslider').max=cList.length-1;cIdx=cList.length-1;naytaCamKuva(cIdx);}).catch(()=>{$('cam').innerHTML='📷 Arkiston haku epäonnistui.';});}
+function naytaCamKuva(idx){if(!cList[idx])return;const item=cList[idx];$('cam').innerHTML=`<img src="${pr}//${ark}/kuva/${encodeURIComponent(item.avain)}">`;$('caika').innerText=item.aika;$('cslider').value=idx;}
+function camPlay(){if(cMode==='live'){camHaeArkisto($('cpvm').value);setTimeout(()=>{if(cList.length){cPlaying=true;$('cplay').innerText='⏸ Tauko';kaynnistaCamAjastin();}},600);return;}if(!cList.length)return;cPlaying=!cPlaying;$('cplay').innerText=cPlaying?'⏸ Tauko':'▶ Toista';if(cPlaying)kaynnistaCamAjastin();else if(cTimer)clearInterval(cTimer);}
+function kaynnistaCamAjastin(){if(cTimer)clearInterval(cTimer);cTimer=setInterval(()=>{if(!cPlaying||!cList.length)return;cIdx=(cIdx+1)%cList.length;naytaCamKuva(cIdx);},cDelay);}
+function camNopeus(val){cDelay=parseInt(val,10);if(cPlaying)kaynnistaCamAjastin();}
+function camAskel(suunta){if(cMode==='live'){camHaeArkisto($('cpvm').value);return;}if(!cList.length)return;cPlaying=false;$('cplay').innerText='▶ Toista';if(cTimer)clearInterval(cTimer);cIdx=(cIdx+suunta+cList.length)%cList.length;naytaCamKuva(cIdx);}
+function camLiuku(val){if(cMode==='live')return;cPlaying=false;$('cplay').innerText='▶ Toista';if(cTimer)clearInterval(cTimer);cIdx=parseInt(val,10);naytaCamKuva(cIdx);}
 function fimg(o){if(!o)return null;if(typeof o==="string"&&o.startsWith("http")&&/\.(jpg|jpeg|png)/i.test(o))return o;if(typeof o==="object")for(const k in o){const f=fimg(o[k]);if(f)return f;}return null;}
-function cam(){const h=["api","ecowitt","net"].join("."),p=["api","v3","device","list"].join("/");fetch(`${pr}//${h}/${p}?application_key=${ET}&api_key=${EK}`).then(r=>r.json()).then(res=>{const u=fimg(res);$('cam').innerHTML=u?`<img src="${u}?t=${Date.now()}">`:"🌙 Kamera on yötilassa tai uutta kuvaa ei ole vielä ladattu.";}).catch(()=>{$('cam').innerHTML="🌙 Kamera on yötilassa.";});}
-function enn(){const h=["api","open-meteo","com"].join("."),p=["v1","forecast"].join("/");fetch(`${pr}//${h}/${p}?latitude=63.075&longitude=27.66&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&wind_speed_unit=ms&timezone=Europe%2FHelsinki&forecast_days=5`).then(r=>r.json()).then(j=>{if(!j?.daily)return;const d=j.daily,ik=c=>c<2?'☀️':c<4?'⛅':c<50?'🌫️':c<70?'🌧️':c<80?'❄️':'🌨️';$('ennuste').innerHTML=d.time.map((t,i)=>`<div class="fck"><div class="t">${t.slice(8,10)}.${t.slice(5,7)}.</div><div style="font-size:2em;margin:6px 0">${ik(d.weather_code[i])}</div><div class="v">${d.temperature_2m_max[i].toFixed(0)}° / <span style="color:#64748b">${d.temperature_2m_min[i].toFixed(0)}°</span></div><div class="s">💧 ${d.precipitation_sum[i]} mm | 💨 ${d.wind_speed_10m_max[i].toFixed(0)} m/s</div></div>`).join('');});}
-nyt();cam();enn();const s=document.createElement('script'),chost=["cdn","jsdelivr","net"].join("."),cpath=["npm","chart.js@4.4.1","dist","chart.umd.min.js"].join("/");s.src=`${pr}//${chost}/${cpath}`;s.onload=()=>hist(nyky);document.head.appendChild(s);setInterval(()=>{nyt();cam();},120000);setInterval(()=>hist(nyky),600000);setInterval(enn,3600000);
+function cam(){if(cMode!=='live')return;if(!valo){$('cam').innerHTML="🌙 Kamera on yötilassa – kuva näkyy vain valoisaan aikaan.";return;}const h=["api","ecowitt","net"].join("."),p1=["api","v3","device","list"].join("/"),p2=["api","v3","device","real_time"].join("/");fetch(`${pr}//${h}/${p1}?application_key=${ET}&api_key=${EK}`).then(r=>r.json()).then(d=>{const devs=d?.data?.list||[];const hp=devs.find(x=>String(x.type).includes("HP")||x.mac)||devs[0];if(!hp?.mac){const u=fimg(d);$('cam').innerHTML=u?`<img src="${u}?t=${Date.now()}">`:"🌙 Kameraa ei löytynyt listalta.";return;}return fetch(`${pr}//${h}/${p2}?application_key=${ET}&api_key=${EK}&mac=${encodeURIComponent(hp.mac)}&call_back=all`).then(r=>r.json()).then(rt=>{const u=fimg(rt)||fimg(d);$('cam').innerHTML=u?`<img src="${u}?t=${Date.now()}">`:"🌙 Kamera on yötilassa – kuva näkyy vain valoisaan aikaan.";});}).catch(()=>{$('cam').innerHTML="🌙 Kamera ei vastaa.";});}
+function enn(){const h=["api","open-meteo","com"].join("."),p=["v1","forecast"].join("/");fetch(`${pr}//${h}/${p}?latitude=63.075&longitude=27.66&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset&wind_speed_unit=ms&timezone=Europe%2FHelsinki&forecast_days=5`).then(r=>r.json()).then(j=>{if(!j?.daily)return;const d=j.daily,ik=c=>c<2?'☀️':c<4?'⛅':c<50?'🌫️':c<70?'🌧️':c<80?'❄️':'🌨️';if(d.sunrise?.[0]&&d.sunset?.[0]){const n=Date.now(),s1=new Date(d.sunrise[0]).getTime()-3600000,s2=new Date(d.sunset[0]).getTime()+3600000;valo=n>=s1&&n<=s2;cam();}$('ennuste').innerHTML=d.time.map((t,i)=>`<div class="fck"><div class="t">${t.slice(8,10)}.${t.slice(5,7)}.</div><div style="font-size:2em;margin:6px 0">${ik(d.weather_code[i])}</div><div class="v">${d.temperature_2m_max[i].toFixed(0)}° / <span style="color:#64748b">${d.temperature_2m_min[i].toFixed(0)}°</span></div><div class="s">💧 ${d.precipitation_sum[i]} mm | 💨 ${d.wind_speed_10m_max[i].toFixed(0)} m/s</div></div>`).join('');});}
+let tMap,tLayers=[],tIdx=0,tTimer=null,tPlaying=true,tOpacity=0.5;
+function tutkaAlue(alue,btn){const tabs=btn.parentElement.querySelectorAll('.tab');tabs[0].classList.remove('active');tabs[1].classList.remove('active');btn.classList.add('active');if(!tMap)return;if(alue==='siili')tMap.setView([63.075,27.66],9);if(alue==='kainuu')tMap.setView([64.15,28.10],9);}
+function tutkaTyyppi(layer,btn){const tabs=btn.parentElement.querySelectorAll('.tab');tabs[2].classList.remove('active');tabs[3].classList.remove('active');btn.classList.add('active');tutkaLayer=layer;paivitaTutka();}
+function tutkaPlay(){tPlaying=!tPlaying;$('tplay').innerText=tPlaying?'⏸ Tauko':'▶ Toista';}
+function tutkaAskel(suunta){if(!tLayers.length)return;tPlaying=false;$('tplay').innerText='▶ Toista';tIdx=(tIdx+suunta+tLayers.length)%tLayers.length;naytaRuutu(tIdx);}
+function tutkaLiuku(val){tPlaying=false;$('tplay').innerText='▶ Toista';tIdx=parseInt(val,10);naytaRuutu(tIdx);}
+function tutkaNakyvyys(val){tOpacity=parseInt(val,10)/100;naytaRuutu(tIdx);}
+function alustaTutka(){if(typeof L==='undefined')return;tMap=L.map('tutka').setView([63.075,27.66],9);const osm=["tile","openstreetmap","org"].join(".");L.tileLayer(`${pr}//{s}.${osm}/{z}/{x}/{y}.png`,{attribution:'© OpenStreetMap'}).addTo(tMap);L.circleMarker([63.075,27.66],{radius:6,color:'#ef4444',fillOpacity:.9}).addTo(tMap).bindPopup('Siilinjärvi (ISIILI2)');L.circleMarker([64.13,28.38],{radius:5,color:'#3498db',fillOpacity:.9}).addTo(tMap).bindPopup('Sotkamo');paivitaTutka();setInterval(paivitaTutka,300000);}
+function paivitaTutka(){if(!tMap)return;tLayers.forEach(l=>tMap.removeLayer(l.layer));tLayers=[];const nytMs=Math.floor((Date.now()-360000)/300000)*300000;for(let i=23;i>=0;i--){const ts=new Date(nytMs-i*300000),iso=ts.toISOString().slice(0,16)+':00Z',paikallinen=ts.toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'});const layer=L.tileLayer.wms(`${pr}//${ark}/tutka`,{layers:tutkaLayer,format:'image/png',transparent:true,version:'1.1.1',time:iso,opacity:0}).addTo(tMap);tLayers.push({layer,aika:paikallinen});}tIdx=tLayers.length-1;$('tslider').max=tIdx;naytaRuutu(tIdx);if(tTimer)clearInterval(tTimer);tTimer=setInterval(()=>{if(!tPlaying||!tLayers.length)return;tIdx=(tIdx+1)%tLayers.length;naytaRuutu(tIdx);},650);}
+function naytaRuutu(idx){tLayers.forEach((item,i)=>item.layer.setOpacity(i===idx?tOpacity:0));if(tLayers[idx]){$('taika').innerText=tLayers[idx].aika;$('tslider').value=idx;}}
+nyt();enn();tilastot();fetch(`${pr}//${ark}/laskuri`).then(r=>r.json()).then(j=>{$('katsottu').innerText=j.maara;}).catch(()=>{});
+const uHost=["unpkg","com"].join("."),lCss=document.createElement('link');lCss.rel='stylesheet';lCss.href=`${pr}//${uHost}/leaflet@1.9.4/dist/leaflet.css`;document.head.appendChild(lCss);
+const lJs=document.createElement('script');lJs.src=`${pr}//${uHost}/leaflet@1.9.4/dist/leaflet.js`;lJs.onload=alustaTutka;document.head.appendChild(lJs);
+const s=document.createElement('script'),chost=["cdn","jsdelivr","net"].join("."),cpath=["npm","chart.js@4.4.1","dist","chart.umd.min.js"].join("/");s.src=`${pr}//${chost}/${cpath}`;s.onload=()=>hist(nyky);document.head.appendChild(s);
+setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},600000);setInterval(enn,3600000);
 </script>
 </body>
 </html>
