@@ -500,8 +500,10 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
     btn.classList.add('layer-on');
     if(tyyppi==='owm'){
       satLayer=L.tileLayer(`${pr}//${owmHost}/map/clouds_new/{z}/{x}/{y}.png?appid=${owmKey}`,{maxZoom:18,opacity:0.75,zIndex:450}).addTo(tMap);
-    }else if(tyyppi==='xw'){
-      satLayer=L.tileLayer(`${pr}//${xwHost}/${xwId}_${xwSec}/sat-ir-color/{z}/{x}/{y}/current.png`,{maxZoom:16,opacity:0.65,zIndex:450}).addTo(tMap);
+        }else if(tyyppi==='xw'){
+      satLayer=L.tileLayer(`${pr}//${xwHost}/${xwId}_${xwSec}/satellite-ir-color/{z}/{x}/{y}/current.png`,{maxZoom:16,opacity:0.75,zIndex:450}).addTo(tMap);
+    }
+
     }
   }
 
