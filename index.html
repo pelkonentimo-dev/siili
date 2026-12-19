@@ -423,7 +423,7 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
   const satHost=Array.of("view","eumetsat","int").join(".");
   const fmiHost=Array.of("opendata","fmi","fi").join(".");
 
-   const mmlKey="0ef4769e-096e-48ba-a40f-5a040f136989";
+   const mmlKey="72ffab56-5eac-4fde-86d8-c3757dfda21c";
   const mmlHost=Array.of("avoin-karttakuva","maanmittauslaitos","fi").join(".");
   const mmlUrl=t=>`${pr}//${mmlHost}/avoin/wmts/1.0.0/${t}/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${mmlKey}`;
 
@@ -481,9 +481,9 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
   const bBolt=document.createElement('button');bBolt.className='tab layer-on';bBolt.textContent='⚡ Salamat';
   bBolt.onclick=()=>{tasot.bolt=!tasot.bolt;bBolt.classList.toggle('layer-on',tasot.bolt);piirraSalamat();};
   r2.appendChild(bBolt);
-    const owmKey="8cc21ccac356da58b8bf02f6b5bc0794";
+    const owmKey="8eab6efe7b8bea1aa37f916374c47190";
   const xwId="Dsw1PpcOXfSetqnBpBBMw";
-  const xwSec="dp38UV0iNyf47kPlGU8NP1vFhyY8L8GrOWuk6j5w";
+  const xwSec="YUWivHVovhkN5s2bNs2AKxmldAmijjjqjHOXrH1i";
 
   const owmHost=Array.of("tile","openweathermap","org").join(".");
    const xwHost=Array.of("maps","api","xweather","com").join(".");
