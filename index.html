@@ -426,7 +426,6 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
    const mmlKey="0ef4769e-096e-48ba-a40f-5a040f136989";
   const mmlHost=Array.of("avoin-karttakuva","maanmittauslaitos","fi").join(".");
   const mmlUrl=t=>`${pr}//${mmlHost}/avoin/wmts/1.0.0/${t}/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${mmlKey}`;
-  
 
   const pohjat={
     mml_tausta:()=>L.tileLayer(mmlUrl('taustakartta'),{maxZoom:18,attribution:'© Maanmittauslaitos'}),
@@ -489,25 +488,41 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
   const owmHost=Array.of("tile","openweathermap","org").join(".");
    const xwHost=Array.of("maps","api","xweather","com").join(".");
 
+     let satFrames=Array.of();
+  function tyhjennaSat(){
+    if(satLayer&&tMap){tMap.removeLayer(satLayer);satLayer=null;}
+    satFrames.forEach(l=>{if(l&&tMap)tMap.removeLayer(l);});
+    satFrames=Array.of();
+  }
 
-    function asetaSat(tyyppi,btn){
+  function asetaSat(tyyppi,btn){
     if(!tMap)return;
     const oliPaalla=(satMode===tyyppi);
     r2.querySelectorAll('.sat-btn').forEach(x=>x.classList.remove('layer-on'));
-    if(satLayer){tMap.removeLayer(satLayer);satLayer=null;}
+    tyhjennaSat();
     if(oliPaalla){satMode='';return;}
     satMode=tyyppi;
     btn.classList.add('layer-on');
-    let u='';
     if(tyyppi==='owm'){
-      u=pr+'//'+owmHost+'/map/clouds_new/{z}/{x}/{y}.png?appid='+owmKey;
+      const u=pr+'//'+owmHost+'/map/clouds_new/{z}/{x}/{y}.png?appid='+owmKey;
+      satLayer=L.tileLayer(u,{maxZoom:18,opacity:0.75,zIndex:450}).addTo(tMap);
     }else if(tyyppi==='xw'){
-          u=pr+'//'+xwHost+'/'+xwId+'_'+xwSec+'/sat/{z}/{x}/{y}/0.png';
-
+      const ajat=Array.of('-2hours','-105minutes','-90minutes','-75minutes','-60minutes','-45minutes','-30minutes','-15minutes','current');
+      ajat.forEach(a=>{
+        const u=pr+'//'+xwHost+'/'+xwId+'_'+xwSec+'/sat/{z}/{x}/{y}/'+a+'.png';
+        const l=L.tileLayer(u,{maxZoom:16,opacity:0,zIndex:450}).addTo(tMap);
+        satFrames.push(l);
+      });
+      paivitaSatRuutu(tIdx);
     }
-    if(u)satLayer=L.tileLayer(u,{maxZoom:16,opacity:0.75,zIndex:450}).addTo(tMap);
   }
 
+  function paivitaSatRuutu(idx){
+    if(!satFrames.length)return;
+    const suhde=tLayers.length>1?(idx/(tLayers.length-1)):1;
+    const sIdx=Math.min(satFrames.length-1,Math.round(suhde*(satFrames.length-1)));
+    satFrames.forEach((l,i)=>l.setOpacity(i===sIdx?0.70:0));
+  }
 
   const bSat1=document.createElement('button');bSat1.className='tab sat-btn';bSat1.textContent='🛰️ Pilvet (OWM)';
   bSat1.onclick=()=>asetaSat('owm',bSat1);
@@ -516,9 +531,6 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
   const bSat2=document.createElement('button');bSat2.className='tab sat-btn';bSat2.textContent='🛰️ Satelliitti IR';
   bSat2.onclick=()=>asetaSat('xw',bSat2);
   r2.appendChild(bSat2);
-
-     
-
 
   const stTxt=document.createElement('span');stTxt.id='fmi-status';stTxt.style.cssText='font-size:.75em;color:#64748b;margin-left:auto';r2.appendChild(stTxt);
 
@@ -553,11 +565,13 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
   tutkaEl.parentNode.insertBefore(r2,tutkaEl);
   tutkaEl.parentNode.insertBefore(r3,tutkaEl);
 
-  window.naytaRuutu=function(idx){
+   window.naytaRuutu=function(idx){
     tLayers.forEach((item,i)=>item.layer.setOpacity((tasot.radar&&i===idx)?tOpacity:0));
+    paivitaSatRuutu(idx);
     const ruutu=tLayers.at(idx);
     if(ruutu){$('taika').innerText=ruutu.aika;$('tslider').value=idx;if(tasot.bolt)piirraSalamat();}
   };
+
 
   function tempVari(t){
     if(t<=-20)return '#1e3a8a';if(t<=-10)return '#1d4ed8';if(t<0)return '#0284c7';
@@ -717,7 +731,6 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
     }
   },250);
 })();
-
 
 </script>
 </body>
