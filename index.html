@@ -90,7 +90,7 @@ header{text-align:center;margin-bottom:15px}
 <span id="taika" style="font-weight:700;font-size:.85em;min-width:45px;text-align:center">--:--</span>
 <span style="color:#cbd5e1">|</span>
 <span style="font-size:.8em;color:#64748b;font-weight:700" title="Sateen läpinäkyvyys">💧</span>
-<input type="range" id="topacity" min="15" max="100" value="50" oninput="tutkaNakyvyys(this.value)" title="Säädä sateen läpinäkyvyyttä" style="width:75px;cursor:pointer;accent-color:#3498db">
+<input type="range" id="topacity" min="15" max="100" value="50" oninput="tutkaNakyvyys(this.value)" title="Säädä sateen läpinäkyvyys" style="width:75px;cursor:pointer;accent-color:#3498db">
 </div>
 </div>
 <div id="tutka"></div>
@@ -400,7 +400,13 @@ function paivitaTutka(){
 
 function naytaRuutu(idx){tLayers.forEach((item,i)=>item.layer.setOpacity(i===idx?tOpacity:0));if(tLayers[idx]){$('taika').innerText=tLayers[idx].aika;$('tslider').value=idx;}}
 
-const ic=document.createElement('canvas');ic.width=64;ic.height=64;const ictx=ic.getContext('2d');ictx.fillStyle='#38bdf8';ictx.fillRect(0,0,64,64);ictx.fillStyle='#fef08a';ictx.beginPath();ictx.arc(32,20,10,0,7);ictx.fill();ictx.fillStyle='#0f172a';ictx.font='bold 14px sans-serif';ictx.textAlign='center';ictx.fillText('ISIILI2',32,50);const lnk=document.createElement('link');lnk.rel='icon';lnk.href=ic.toDataURL();document.head.appendChild(lnk);
+const ic=document.createElement('canvas');ic.width=64;ic.height=64;const ictx=ic.getContext('2d');
+const bg=ictx.createLinearGradient(0,0,0,64);bg.addColorStop(0,'#38bdf8');bg.addColorStop(1,'#0284c7');ictx.fillStyle=bg;ictx.beginPath();ictx.roundRect(0,0,64,64,14);ictx.fill();
+ictx.fillStyle='#fde047';ictx.beginPath();ictx.arc(43,21,11,0,Math.PI*2);ictx.fill();
+ictx.fillStyle='#f8fafc';ictx.beginPath();ictx.arc(22,36,10,0,Math.PI*2);ictx.arc(33,30,13,0,Math.PI*2);ictx.arc(45,36,9,0,Math.PI*2);ictx.fill();ictx.fillRect(21,35,25,11);
+ictx.strokeStyle='#bae6fd';ictx.lineWidth=3.5;ictx.lineCap='round';
+[[22,51],[33,53],[43,50]].forEach(([x,y])=>{ictx.beginPath();ictx.moveTo(x,y);ictx.lineTo(x-2,y+6);ictx.stroke();});
+const lnk=document.createElement('link');lnk.rel='icon';lnk.href=ic.toDataURL();document.head.appendChild(lnk);
 
 nyt();enn();tilastot();fetch(`${pr}//${ark}/laskuri`).then(r=>r.json()).then(j=>{$('katsottu').innerText=j.maara;}).catch(()=>{});
 const uHost=["unpkg","com"].join("."),lCss=document.createElement('link');lCss.rel='stylesheet';lCss.href=`${pr}//${uHost}/leaflet@1.9.4/dist/leaflet.css`;document.head.appendChild(lCss);
