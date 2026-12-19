@@ -412,7 +412,309 @@ nyt();enn();tilastot();fetch(`${pr}//${ark}/laskuri`).then(r=>r.json()).then(j=>
 const uHost=["unpkg","com"].join("."),lCss=document.createElement('link');lCss.rel='stylesheet';lCss.href=`${pr}//${uHost}/leaflet@1.9.4/dist/leaflet.css`;document.head.appendChild(lCss);
 const lJs=document.createElement('script');lJs.src=`${pr}//${uHost}/leaflet@1.9.4/dist/leaflet.js`;lJs.onload=alustaTutka;document.head.appendChild(lJs);
 const s=document.createElement('script'),chost=["cdn","jsdelivr","net"].join("."),cpath=["npm","chart.js@4.4.1","dist","chart.umd.min.js"].join("/");s.src=`${pr}//${chost}/${cpath}`;s.onload=()=>hist(nyky);document.head.appendChild(s);
+
 setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},600000);setInterval(enn,3600000);
+(function(){
+  let baseLayer,satLayer,satMode='',fmiAsemat=Array.of(),fmiSalamat=Array.of(),obsGroup,boltGroup;
+  let aktSuure='temp';
+  const tasot={radar:true,bolt:true};
+  const eHost=Array.of("server","arcgisonline","com").join(".");
+  const otmHost=Array.of("tile","opentopomap","org").join(".");
+  const satHost=Array.of("view","eumetsat","int").join(".");
+  const fmiHost=Array.of("opendata","fmi","fi").join(".");
+
+   const mmlKey="0ef4769e-096e-48ba-a40f-5a040f136989";
+  const mmlHost=Array.of("avoin-karttakuva","maanmittauslaitos","fi").join(".");
+  const mmlUrl=t=>`${pr}//${mmlHost}/avoin/wmts/1.0.0/${t}/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${mmlKey}`;
+  
+
+  const pohjat={
+    mml_tausta:()=>L.tileLayer(mmlUrl('taustakartta'),{maxZoom:18,attribution:'© Maanmittauslaitos'}),
+    mml_maasto:()=>L.tileLayer(mmlUrl('maastokartta'),{maxZoom:18,attribution:'© Maanmittauslaitos'}),
+    mml_orto:()=>L.tileLayer(mmlUrl('ortokuva'),{maxZoom:18,attribution:'© Maanmittauslaitos'}),
+    esri_topo:()=>L.tileLayer(`${pr}//${eHost}/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}`,{maxZoom:18,attribution:'© Esri'}),
+    otm:()=>L.tileLayer(`${pr}//{s}.${otmHost}/{z}/{x}/{y}.png`,{maxZoom:17,attribution:'© OpenTopoMap'}),
+    esri_img:()=>L.tileLayer(`${pr}//${eHost}/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`,{maxZoom:18,attribution:'© Esri'}),
+    dark:()=>L.tileLayer(`${pr}//${eHost}/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`,{maxZoom:16,attribution:'© Esri'}),
+    light:()=>L.tileLayer(`${pr}//${eHost}/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,{maxZoom:16,attribution:'© Esri'})
+  };
+
+  const st=document.createElement('style');
+  st.textContent=`.map-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px;background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0}.map-lbl{font-size:.73em;font-weight:700;text-transform:uppercase;color:#64748b;margin-right:4px}.tab.layer-on{background:#10b981;color:#fff;border-color:#059669}.tab.obs-on{background:#0284c7;color:#fff;border-color:#0369a1}.obs-badge{display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:12px;font-weight:700;font-size:11px;color:#fff;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);white-space:nowrap;transform:translate(-50%,-50%)}.wind-badge{display:inline-flex;align-items:center;gap:2px;padding:2px 5px;border-radius:10px;font-weight:700;font-size:11px;background:rgba(15,23,42,.88);color:#f8fafc;border:1px solid #94a3b8;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap;transform:translate(-50%,-50%)}.bolt-icon{font-size:16px;text-shadow:0 0 4px #000;transform:translate(-50%,-50%);display:block}`;
+  document.head.appendChild(st);
+
+  const tutkaEl=$('tutka');
+
+  const r1=document.createElement('div');r1.className='map-bar';
+  const l1=document.createElement('span');l1.className='map-lbl';l1.textContent='Karttapohja:';r1.appendChild(l1);
+  Array.of(
+    Array.of('mml_tausta','MML Tausta',true),
+    Array.of('mml_maasto','MML Maasto',false),
+    Array.of('mml_orto','MML Ilmakuva',false),
+    Array.of('esri_topo','Esri Topo',false),
+    Array.of('otm','Korkeuskäyrät',false),
+    Array.of('esri_img','Esri Ilmakuva',false),
+    Array.of('dark','Tumma',false),
+    Array.of('light','Vaalea',false)
+  ).forEach(p=>{
+
+    const b=document.createElement('button');b.className='tab'+(p.at(2)?' active':'');b.textContent=p.at(1);
+    b.onclick=()=>{
+      r1.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+      if(!tMap)return;
+      if(baseLayer)tMap.removeLayer(baseLayer);
+      baseLayer=pohjat[p.at(0)]().addTo(tMap);baseLayer.bringToBack();
+    };
+    r1.appendChild(b);
+  });
+  const suomiBtn=document.createElement('button');suomiBtn.className='tab';suomiBtn.textContent='🇫🇮 Koko Suomi';
+  suomiBtn.style.marginLeft='auto';
+  suomiBtn.onclick=()=>{if(tMap)tMap.setView(Array.of(64.5,26.0),5);};
+  r1.appendChild(suomiBtn);
+
+  const r2=document.createElement('div');r2.className='map-bar';
+  const l2=document.createElement('span');l2.className='map-lbl';l2.textContent='Tutka & Sat:';r2.appendChild(l2);
+
+  const bRad=document.createElement('button');bRad.className='tab layer-on';bRad.textContent='🌧️ Sadetutka';
+  bRad.onclick=()=>{tasot.radar=!tasot.radar;bRad.classList.toggle('layer-on',tasot.radar);naytaRuutu(tIdx);};
+  r2.appendChild(bRad);
+
+  const bBolt=document.createElement('button');bBolt.className='tab layer-on';bBolt.textContent='⚡ Salamat';
+  bBolt.onclick=()=>{tasot.bolt=!tasot.bolt;bBolt.classList.toggle('layer-on',tasot.bolt);piirraSalamat();};
+  r2.appendChild(bBolt);
+    const owmKey="8cc21ccac356da58b8bf02f6b5bc0794";
+  const xwId="Dsw1PpcOXfSetqnBpBBMw";
+  const xwSec="dp38UV0iNyf47kPlGU8NP1vFhyY8L8GrOWuk6j5w";
+
+  const owmHost=Array.of("tile","openweathermap","org").join(".");
+   const xwHost=Array.of("maps","api","xweather","com").join(".");
+
+
+  function asetaSat(tyyppi,btn){
+    if(!tMap)return;
+    const oliPaalla=(satMode===tyyppi);
+    r2.querySelectorAll('.sat-btn').forEach(x=>x.classList.remove('layer-on'));
+    if(satLayer){tMap.removeLayer(satLayer);satLayer=null;}
+    if(oliPaalla){satMode='';return;}
+    satMode=tyyppi;
+    btn.classList.add('layer-on');
+    if(tyyppi==='owm'){
+      satLayer=L.tileLayer(`${pr}//${owmHost}/map/clouds_new/{z}/{x}/{y}.png?appid=${owmKey}`,{maxZoom:18,opacity:0.75,zIndex:450}).addTo(tMap);
+    }else if(tyyppi==='xw'){
+      satLayer=L.tileLayer(`${pr}//${xwHost}/${xwId}_${xwSec}/sat-ir-color/{z}/{x}/{y}/current.png`,{maxZoom:16,opacity:0.65,zIndex:450}).addTo(tMap);
+    }
+  }
+
+  const bSat1=document.createElement('button');bSat1.className='tab sat-btn';bSat1.textContent='🛰️ Pilvet (OWM)';
+  bSat1.onclick=()=>asetaSat('owm',bSat1);
+  r2.appendChild(bSat1);
+
+  const bSat2=document.createElement('button');bSat2.className='tab sat-btn';bSat2.textContent='🛰️ Satelliitti IR';
+  bSat2.onclick=()=>asetaSat('xw',bSat2);
+  r2.appendChild(bSat2);
+
+     
+
+
+  const stTxt=document.createElement('span');stTxt.id='fmi-status';stTxt.style.cssText='font-size:.75em;color:#64748b;margin-left:auto';r2.appendChild(stTxt);
+
+  const r3=document.createElement('div');r3.className='map-bar';
+  const l3=document.createElement('span');l3.className='map-lbl';l3.textContent='FMI Asemat:';r3.appendChild(l3);
+
+  Array.of(
+    Array.of('none','Piilota',false),
+    Array.of('temp','🌡️ Lämpötila',true),
+    Array.of('wind','💨 Tuuli',false),
+    Array.of('gust','🌪️ Puuska',false),
+    Array.of('snow','❄️ Lumi',false),
+    Array.of('rh','💧 Kosteus',false),
+    Array.of('td','🌫️ Kastepiste',false),
+    Array.of('pres','🔽 Paine',false),
+    Array.of('rain','🌧️ Sade 1h',false),
+
+    Array.of('sol','☀️ Säteily',false),
+    Array.of('cloud','☁️ Pilvisyys',false)
+  ).forEach(s=>{
+    const b=document.createElement('button');b.className='tab'+(s.at(2)?' obs-on':'');b.textContent=s.at(1);
+    b.onclick=()=>{
+      r3.querySelectorAll('.tab').forEach(x=>x.classList.remove('obs-on'));
+      b.classList.add('obs-on');
+      aktSuure=s.at(0);
+      piirraHavainnot();
+    };
+    r3.appendChild(b);
+  });
+
+  tutkaEl.parentNode.insertBefore(r1,tutkaEl);
+  tutkaEl.parentNode.insertBefore(r2,tutkaEl);
+  tutkaEl.parentNode.insertBefore(r3,tutkaEl);
+
+  window.naytaRuutu=function(idx){
+    tLayers.forEach((item,i)=>item.layer.setOpacity((tasot.radar&&i===idx)?tOpacity:0));
+    const ruutu=tLayers.at(idx);
+    if(ruutu){$('taika').innerText=ruutu.aika;$('tslider').value=idx;if(tasot.bolt)piirraSalamat();}
+  };
+
+  function tempVari(t){
+    if(t<=-20)return '#1e3a8a';if(t<=-10)return '#1d4ed8';if(t<0)return '#0284c7';
+    if(t<10)return '#059669';if(t<20)return '#d97706';return '#dc2626';
+  }
+
+  function piirraHavainnot(){
+    if(!obsGroup||!tMap)return;
+    obsGroup.clearLayers();
+    if(aktSuure==='none')return;
+    const z=tMap.getZoom(),bounds=tMap.getBounds();
+    const minDist=z>=9?0.04:z>=7?0.18:z>=6?0.40:0.80;
+    const piirretyt=Array.of();
+    for(const a of fmiAsemat){
+      if(!bounds.contains(Array.of(a.lat,a.lon)))continue;
+      let valOk=false;
+      if(aktSuure==='temp'&&!isNaN(a.temp))valOk=true;
+      else if(aktSuure==='wind'&&!isNaN(a.ws))valOk=true;
+      else if(aktSuure==='gust'&&!isNaN(a.wg))valOk=true;
+      else if(aktSuure==='snow'&&!isNaN(a.snow)&&a.snow>=0)valOk=true;
+      else if(aktSuure==='rh'&&!isNaN(a.rh))valOk=true;
+      else if(aktSuure==='td'&&!isNaN(a.td))valOk=true;
+      else if(aktSuure==='pres'&&!isNaN(a.p))valOk=true;
+      else if(aktSuure==='rain'&&!isNaN(a.r1h))valOk=true;
+      else if(aktSuure==='sol'&&!isNaN(a.sol)&&a.sol>=0)valOk=true;
+      else if(aktSuure==='cloud'&&!isNaN(a.cloud)&&a.cloud>=0)valOk=true;
+      if(!valOk)continue;
+      if(piirretyt.some(p=>Math.hypot(p.lat-a.lat,p.lon-a.lon)<minDist))continue;
+
+      let html='';
+      if(aktSuure==='temp'){
+        const s=document.createElement('span');s.className='obs-badge';s.style.background=tempVari(a.temp);s.textContent=a.temp.toFixed(1)+'°';
+        html=s.outerHTML;
+      }else if(aktSuure==='wind'){
+        const rot=isNaN(a.wd)?0:(a.wd+180)%360;
+        const s=document.createElement('span');s.className='wind-badge';
+        const ar=document.createElement('span');ar.style.cssText=`display:inline-block;transform:rotate(${rot}deg)`;ar.textContent='↑';
+        s.appendChild(ar);s.appendChild(document.createTextNode(a.ws.toFixed(0)));
+        html=s.outerHTML;
+      }else if(aktSuure==='gust'){
+        const s=document.createElement('span');s.className='obs-badge';s.style.background=a.wg>=15?'#dc2626':a.wg>=10?'#d97706':'#0f766e';s.textContent=a.wg.toFixed(0)+' m/s';
+        html=s.outerHTML;
+      }else if(aktSuure==='snow'){
+        const s=document.createElement('span');s.className='obs-badge';s.style.background='#0284c7';s.textContent='❄️'+a.snow.toFixed(0);
+        html=s.outerHTML;
+      }else if(aktSuure==='rh'){
+        const s=document.createElement('span');s.className='obs-badge';s.style.background=a.rh>=90?'#1d4ed8':'#0d9488';s.textContent=a.rh.toFixed(0)+'%';
+        html=s.outerHTML;
+      }else if(aktSuure==='td'){
+        const s=document.createElement('span');s.className='obs-badge';s.style.background=tempVari(a.td);s.textContent=a.td.toFixed(1)+'°';
+        html=s.outerHTML;
+      }else if(aktSuure==='pres'){
+        const s=document.createElement('span');s.className='obs-badge';s.style.background='#6d28d9';s.textContent=a.p.toFixed(0);
+        html=s.outerHTML;
+      }else if(aktSuure==='rain'){
+        const s=document.createElement('span');s.className='obs-badge';s.style.background=a.r1h>0?'#2563eb':'#64748b';s.textContent=a.r1h.toFixed(1);
+        html=s.outerHTML;
+      }else if(aktSuure==='sol'){
+        const s=document.createElement('span');s.className='obs-badge';s.style.background=a.sol>0?'#ca8a04':'#475569';s.textContent=a.sol.toFixed(0)+'W';
+        html=s.outerHTML;
+      }else if(aktSuure==='cloud'){
+        const s=document.createElement('span');s.className='obs-badge';s.style.background='#334155';s.textContent=a.cloud.toFixed(0)+'/8';
+        html=s.outerHTML;
+      }
+
+      piirretyt.push(a);
+      const info=Array.of(`FMI Asema (${a.lat.toFixed(2)}, ${a.lon.toFixed(2)})`);
+      if(!isNaN(a.temp))info.push(`Lämpötila: ${a.temp.toFixed(1)} °C`);
+      if(!isNaN(a.td))info.push(`Kastepiste: ${a.td.toFixed(1)} °C`);
+      if(!isNaN(a.rh))info.push(`Kosteus: ${a.rh.toFixed(0)} %`);
+      if(!isNaN(a.ws))info.push(`Tuuli: ${a.ws.toFixed(1)} m/s`+(!isNaN(a.wg)?` (puuska ${a.wg.toFixed(1)} m/s)`:'')+` ${dir(a.wd)}`);
+      if(!isNaN(a.p))info.push(`Paine: ${a.p.toFixed(1)} hPa`);
+      if(!isNaN(a.r1h))info.push(`Sade 1h: ${a.r1h.toFixed(1)} mm`);
+      if(!isNaN(a.snow)&&a.snow>=0)info.push(`Lumi: ${a.snow.toFixed(0)} cm`);
+      if(!isNaN(a.sol)&&a.sol>=0)info.push(`Säteily: ${a.sol.toFixed(0)} W/m²`);
+      if(!isNaN(a.cloud)&&a.cloud>=0)info.push(`Pilvisyys: ${a.cloud.toFixed(0)}/8`);
+      L.marker(Array.of(a.lat,a.lon),{icon:L.divIcon({className:'',html})}).bindPopup(info.join(' | ')).addTo(obsGroup);
+    }
+  }
+
+  function piirraSalamat(){
+    if(!boltGroup)return;
+    boltGroup.clearLayers();
+    if(!tasot.bolt||!fmiSalamat.length)return;
+    const ruutuMs=Date.now()-(tLayers.length-1-tIdx)*300000;
+    for(const s of fmiSalamat){
+      if(s.ms<=ruutuMs&&s.ms>=ruutuMs-1800000){
+        const aika=new Date(s.ms).toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Helsinki'});
+        const icEl=document.createElement('span');icEl.className='bolt-icon';icEl.textContent='⚡';
+        L.marker(Array.of(s.lat,s.lon),{icon:L.divIcon({className:'',html:icEl.outerHTML})})
+          .bindPopup(`Salamanisku | Aika: ${aika} | Huippuvirta: ${s.ka.toFixed(1)} kA`).addTo(boltGroup);
+      }
+    }
+  }
+
+  async function haeFmiData(){
+    stTxt.innerText='Haetaan FMI-havaintoja...';
+    try{
+      const alku=new Date(Date.now()-1800000).toISOString();
+      const params='t2m,ws_10min,wg_10min,wd_10min,rh,td,p_sea,snow_aws,r_1h,glob_u,n_man';
+      const wfsUrl=`${pr}//${fmiHost}/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::multipointcoverage&bbox=19,59,32,71&starttime=${alku}&timestep=10&parameters=${params}`;
+      const r=await fetch(wfsUrl);
+      const xml=new DOMParser().parseFromString(await r.text(),'text/xml');
+      const posStr=xml.getElementsByTagNameNS('*','positions').item(0)?.textContent.trim();
+      const valStr=xml.getElementsByTagNameNS('*','doubleOrNilReasonTupleList').item(0)?.textContent.trim();
+      if(posStr&&valStr){
+        const posArr=posStr.split(/\s+/),valArr=valStr.split(/\s+/),map=new Map();
+        for(let i=0,j=0;i<posArr.length;i+=3,j+=11){
+          const lat=parseFloat(posArr.at(i)),lon=parseFloat(posArr.at(i+1)),t=parseInt(posArr.at(i+2),10);
+          const k=`${lat.toFixed(3)}_${lon.toFixed(3)}`;
+          const prev=map.get(k);
+          if(!prev||t>=prev.t){
+            map.set(k,{
+              lat,lon,t,
+              temp:parseFloat(valArr.at(j)),ws:parseFloat(valArr.at(j+1)),wg:parseFloat(valArr.at(j+2)),
+              wd:parseFloat(valArr.at(j+3)),rh:parseFloat(valArr.at(j+4)),td:parseFloat(valArr.at(j+5)),
+              p:parseFloat(valArr.at(j+6)),snow:parseFloat(valArr.at(j+7)),r1h:parseFloat(valArr.at(j+8)),
+              sol:parseFloat(valArr.at(j+9)),cloud:parseFloat(valArr.at(j+10))
+            });
+          }
+        }
+        fmiAsemat=Array.from(map.values());
+        piirraHavainnot();
+      }
+      const boltAlku=new Date(Date.now()-7200000).toISOString();
+      const boltUrl=`${pr}//${fmiHost}/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::lightning::simple&bbox=19,59,32,71&starttime=${boltAlku}`;
+      const rb=await fetch(boltUrl);
+      const bXml=new DOMParser().parseFromString(await rb.text(),'text/xml');
+      const members=bXml.getElementsByTagNameNS('*','BsWfsElement');
+      const salamat=Array.of();
+      for(let m of members){
+        const pName=m.getElementsByTagNameNS('*','ParameterName').item(0)?.textContent;
+        if(pName==='peak_current'){
+          const pos=m.getElementsByTagNameNS('*','pos').item(0)?.textContent.trim().split(/\s+/);
+          const timeStr=m.getElementsByTagNameNS('*','Time').item(0)?.textContent;
+          const val=parseFloat(m.getElementsByTagNameNS('*','ParameterValue').item(0)?.textContent);
+          if(pos&&timeStr)salamat.push({lat:parseFloat(pos.at(0)),lon:parseFloat(pos.at(1)),ms:new Date(timeStr).getTime(),ka:val});
+        }
+      }
+      fmiSalamat=salamat;
+      piirraSalamat();
+      stTxt.innerText=`FMI: ${fmiAsemat.length} asemaa | ${fmiSalamat.length} salamaa (2h)`;
+    }catch(e){stTxt.innerText='FMI-yhteysvirhe';}
+  }
+
+  const odotaKarttaa=setInterval(()=>{
+    if(typeof tMap!=='undefined'&&tMap){
+      clearInterval(odotaKarttaa);
+      tMap.eachLayer(l=>{if(l._url&&l._url.includes('openstreetmap'))tMap.removeLayer(l);});
+      baseLayer=pohjat.mml_tausta().addTo(tMap);
+      baseLayer.bringToBack();
+      obsGroup=L.layerGroup().addTo(tMap);
+      boltGroup=L.layerGroup().addTo(tMap);
+      tMap.on('zoomend moveend',piirraHavainnot);
+      haeFmiData();
+      setInterval(haeFmiData,300000);
+    }
+  },250);
+})();
+
+
 </script>
 </body>
 </html>
