@@ -490,7 +490,7 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
    const xwHost=Array.of("maps","api","xweather","com").join(".");
 
 
-  function asetaSat(tyyppi,btn){
+    function asetaSat(tyyppi,btn){
     if(!tMap)return;
     const oliPaalla=(satMode===tyyppi);
     r2.querySelectorAll('.sat-btn').forEach(x=>x.classList.remove('layer-on'));
@@ -498,14 +498,15 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
     if(oliPaalla){satMode='';return;}
     satMode=tyyppi;
     btn.classList.add('layer-on');
+    let u='';
     if(tyyppi==='owm'){
-      satLayer=L.tileLayer(`${pr}//${owmHost}/map/clouds_new/{z}/{x}/{y}.png?appid=${owmKey}`,{maxZoom:18,opacity:0.75,zIndex:450}).addTo(tMap);
-        }else if(tyyppi==='xw'){
-      satLayer=L.tileLayer(`${pr}//${xwHost}/${xwId}_${xwSec}/satellite-ir-color/{z}/{x}/{y}/current.png`,{maxZoom:16,opacity:0.75,zIndex:450}).addTo(tMap);
+      u=pr+'//'+owmHost+'/map/clouds_new/{z}/{x}/{y}.png?appid='+owmKey;
+    }else if(tyyppi==='xw'){
+      u=pr+'//'+xwHost+'/'+xwId+'_'+xwSec+'/satellite-ir-color/{z}/{x}/{y}/current.png';
     }
-
-    }
+    if(u)satLayer=L.tileLayer(u,{maxZoom:16,opacity:0.75,zIndex:450}).addTo(tMap);
   }
+
 
   const bSat1=document.createElement('button');bSat1.className='tab sat-btn';bSat1.textContent='🛰️ Pilvet (OWM)';
   bSat1.onclick=()=>asetaSat('owm',bSat1);
