@@ -717,7 +717,7 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
     }catch(e){stTxt.innerText='FMI-yhteysvirhe';}
   }
 
-  const odotaKarttaa=setInterval(()=>{
+    const odotaKarttaa=setInterval(()=>{
     if(typeof tMap!=='undefined'&&tMap){
       clearInterval(odotaKarttaa);
       tMap.eachLayer(l=>{if(l._url&&l._url.includes('openstreetmap'))tMap.removeLayer(l);});
@@ -730,40 +730,7 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
       setInterval(haeFmiData,300000);
     }
   },250);
-    setTimeout(async()=>{
-    try{
-      if($('t')&&$('t').innerText.includes('--')){
-        const r=await fetch(`${pr}//${ark}/arkisto?limit=1`);
-        const d=await r.json();
-        const v=Array.isArray(d)?d.at(-1):(d.rows||d.data||Array.of()).at(-1);
-        if(v){
-          const temp=v.temp??v.t??v.temperature;
-          const hum=v.hum??v.rh??v.humidity;
-          const dew=v.dew??v.td??v.dewpt;
-          const pres=v.pres??v.p??v.pressure;
-          const wind=v.wind??v.ws??v.windSpeed;
-          const gust=v.gust??v.wg??v.windGust;
-          const wdir=v.dir??v.wd??v.winddir;
-          const rain=v.rain??v.r??v.precipTotal;
-          const sol=v.sol??v.solarRadiation;
-          if(temp!=null)$('t').innerText=Number(temp).toFixed(1)+' °C';
-          if(dew!=null&&$('td'))$('td').innerText=Number(dew).toFixed(1)+' °C';
-          if(hum!=null&&$('rh'))$('rh').innerText=Math.round(hum)+' %';
-          if(wind!=null&&$('ws'))$('ws').innerText=Number(wind).toFixed(1)+' m/s';
-          if(gust!=null&&$('wg'))$('wg').innerText='Puuska: '+Number(gust).toFixed(1)+' m/s';
-          if(wdir!=null&&$('wd'))$('wd').innerText=dir(wdir);
-          if(pres!=null&&$('p'))$('p').innerText=Number(pres).toFixed(1)+' hPa';
-          if(rain!=null&&$('r'))$('r').innerText=Number(rain).toFixed(1)+' mm';
-          if(sol!=null&&$('s'))$('s').innerText=Math.round(sol)+' W/m²';
-          const aika=v.time||v.ts||v.timestamp;
-          if(aika&&$('aika'))$('aika').innerText=new Date(aika).toLocaleString('fi-FI',{timeZone:'Europe/Helsinki'})+' (Arkisto)';
-        }
-      }
-    }catch(e){}
-  },4000);
-
 })();
-
 </script>
 </body>
 </html>
