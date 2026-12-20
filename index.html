@@ -748,6 +748,13 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
       tMap.on('zoomend moveend',piirraHavainnot);
       haeFmiData();
       setInterval(haeFmiData,300000);
+        const tw=document.createElement('div');tw.className='tutka-wrap';
+  const tp=document.createElement('div');tp.className='tutka-panel';
+  tutkaEl.parentNode.insertBefore(tw,tutkaEl);
+  tw.appendChild(tutkaEl);tw.appendChild(tp);
+  tp.appendChild(r1);tp.appendChild(r2);tp.appendChild(r3);
+  setTimeout(()=>{if(tMap)tMap.invalidateSize();},200);
+
     }
   },250);
 })();
