@@ -10,12 +10,12 @@ export default {
       "Access-Control-Allow-Origin": "*",
       "Content-Type": "application/json"
     };
-    if (url.pathname === "/favicon.png") {
-          if (url.pathname === "/favicon.png") {
-      const img = await fetch("https://" + "https://githubusercontent.com");
+      if (url.pathname === "/favicon.png") {
+      const gh = ["raw", "githubusercontent", "com"].join(".");
+      const polku = ["pelkonentimo-dev", "siili", "main", "favicon.png"].join("/");
+      const img = await fetch("https://" + gh + "/" + polku);
       return new Response(img.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
     }
-
       return new Response(img.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
     }
 
