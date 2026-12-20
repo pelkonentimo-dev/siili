@@ -10,6 +10,10 @@ export default {
       "Access-Control-Allow-Origin": "*",
       "Content-Type": "application/json"
     };
+    if (url.pathname === "/favicon.png") {
+      const img = await fetch("https://githubusercontent.com");
+      return new Response(img.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
+    }
 
     if (url.pathname === "/nyt") {
       const host = ["api", "weather", "com"].join(".");
