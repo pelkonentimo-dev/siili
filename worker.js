@@ -11,7 +11,11 @@ export default {
       "Content-Type": "application/json"
     };
     if (url.pathname === "/favicon.png") {
-      const img = await fetch("https://githubusercontent.com");
+          if (url.pathname === "/favicon.png") {
+      const img = await fetch("https://" + "https://githubusercontent.com");
+      return new Response(img.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
+    }
+
       return new Response(img.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
     }
 
