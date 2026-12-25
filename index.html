@@ -548,10 +548,20 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
           }).addTo(tMap);
           satFrames.push(l);
         }
+      }else if(tyyppi==='viirs_day'||tyyppi==='viirs_ir'){
+        const nHost=['gibs','earthdata','nasa','gov'].join('.');
+        const dStr=new Date(Date.now()-14400000).toISOString().slice(0,10);
+        const layer=tyyppi==='viirs_day'
+          ?'VIIRS_NOAA20_CorrectedReflectance_TrueColor'
+          :'VIIRS_NOAA20_Brightness_Temp_BandI5_Night';
+        const ext=tyyppi==='viirs_day'?'jpg':'png';
+        const u=`https://${nHost}/wmts/epsg3857/best/${layer}/default/${dStr}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.${ext}`;
+        const l=L.tileLayer(u,{maxZoom:9,maxNativeZoom:9,opacity:0.85,zIndex:450}).addTo(tMap);
+        satFrames.push(l);
 
       paivitaSatRuutu(tIdx);
     }
-  }
+    }     
 
   function paivitaSatRuutu(idx){
     if(!satFrames.length)return;
@@ -566,6 +576,12 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
   const bSat3=document.createElement('button');bSat3.className='tab sat-btn';bSat3.textContent='🛰️ MTG Pilvet';
   bSat3.onclick=()=>asetaSat('mtg',bSat3);
   r2.appendChild(bSat3);
+  const bSat4=document.createElement('button');bSat4.className='tab sat-btn';bSat4.textContent='🛰️ VIIRS Päivä';
+  bSat4.onclick=()=>asetaSat('viirs_day',bSat4);
+  r2.appendChild(bSat4);
+  const bSat5=document.createElement('button');bSat5.className='tab sat-btn';bSat5.textContent='🛰️ VIIRS Lämpö';
+  bSat5.onclick=()=>asetaSat('viirs_ir',bSat5);
+  r2.appendChild(bSat5);
 
   const stTxt=document.createElement('span');stTxt.id='fmi-status';stTxt.style.cssText='font-size:.75em;color:#64748b;margin-left:auto';r2.appendChild(stTxt);
 
