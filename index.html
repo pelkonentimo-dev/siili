@@ -501,11 +501,10 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
   const bBolt=document.createElement('button');bBolt.className='tab layer-on';bBolt.textContent='⚡ Salamat';
   bBolt.onclick=()=>{tasot.bolt=!tasot.bolt;bBolt.classList.toggle('layer-on',tasot.bolt);piirraSalamat();};
   r2.appendChild(bBolt);
-    const owmKey="8eab6efe7b8bea1aa37f916374c47190";
+   
   const xwId="Dsw1PpcOXfSetqnBpBBMw";
   const xwSec="YUWivHVovhkN5s2bNs2AKxmldAmijjjqjHOXrH1i";
 
-  const owmHost=Array.of("tile","openweathermap","org").join(".");
    const xwHost=Array.of("maps","api","xweather","com").join(".");
 
      let satFrames=Array.of();
@@ -524,7 +523,8 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
     satMode=tyyppi;
     btn.classList.add('layer-on');
     if(tyyppi==='owm'){
-      const u=pr+'//'+owmHost+'/map/clouds_new/{z}/{x}/{y}.png?appid='+owmKey;
+           const u=pr+'//'+ark+'/owm/clouds_new/{z}/{x}/{y}.png';
+
       satLayer=L.tileLayer(u,{maxZoom:18,opacity:0.75,zIndex:450}).addTo(tMap);
     }else if(tyyppi==='xw'){
       const ajat=Array.of('-2hours','-105minutes','-90minutes','-75minutes','-60minutes','-45minutes','-30minutes','-15minutes','current');
