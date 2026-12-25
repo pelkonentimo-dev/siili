@@ -532,6 +532,23 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
         const l=L.tileLayer(u,{maxZoom:16,opacity:0,zIndex:450}).addTo(tMap);
         satFrames.push(l);
       });
+            }else if(tyyppi==='mtg'){
+        const eHost=['view','eumetsat','int'].join('.');
+        const now=Math.floor(Date.now()/600000)*600000-1200000;
+        for(let i=8;i>=0;i--){
+          const tIso=new Date(now-i*900000).toISOString().slice(0,16)+':00.000Z';
+          const l=L.tileLayer.wms('https://'+eHost+'/geoserver/wms',{
+            layers:'mtg_fd:ir105',
+            format:'image/png',
+            transparent:true,
+            version:'1.3.0',
+            time:tIso,
+            opacity:0,
+            zIndex:450
+          }).addTo(tMap);
+          satFrames.push(l);
+        }
+
       paivitaSatRuutu(tIdx);
     }
   }
@@ -546,6 +563,9 @@ setInterval(()=>{nyt();cam();},120000);setInterval(()=>{hist(nyky);tilastot();},
   const bSat2=document.createElement('button');bSat2.className='tab sat-btn';bSat2.textContent='🛰️ Satelliitti IR';
   bSat2.onclick=()=>asetaSat('xw',bSat2);
   r2.appendChild(bSat2);
+  const bSat3=document.createElement('button');bSat3.className='tab sat-btn';bSat3.textContent='🛰️ MTG Pilvet';
+  bSat3.onclick=()=>asetaSat('mtg',bSat3);
+  r2.appendChild(bSat3);
 
   const stTxt=document.createElement('span');stTxt.id='fmi-status';stTxt.style.cssText='font-size:.75em;color:#64748b;margin-left:auto';r2.appendChild(stTxt);
 
